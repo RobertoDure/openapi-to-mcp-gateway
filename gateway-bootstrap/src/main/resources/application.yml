@@ -1,0 +1,68 @@
+server:
+  port: ${SERVER_PORT:8080}
+  shutdown: graceful
+
+spring:
+  application:
+    name: openapi-mcp-gateway
+  datasource:
+    url: ${JDBC_URL:jdbc:postgresql://localhost:5432/gateway?stringtype=unspecified}
+    username: ${JDBC_USER:gateway}
+    password: ${JDBC_PASSWORD:gateway}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      timeout: 2s
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  tracing:
+    sampling:
+      probability: ${OTEL_SAMPLING:0.1}
+
+gateway:
+  tools:
+    max-surface-tokens: ${GATEWAY_MAX_SURFACE_TOKENS:6000}
+    max-result-bytes: ${GATEWAY_MAX_RESULT_BYTES:65536}
+    max-error-bytes: ${GATEWAY_MAX_ERROR_BYTES:8192}
+    upstream-timeout: ${GATEWAY_UPSTREAM_TIMEOUT:5s}
+    allow-mutating: ${GATEWAY_ALLOW_MUTATING:true}
+  mcp:
+    max-servers: ${GATEWAY_MCP_MAX_SERVERS:64}
+    request-state-secret: ${GATEWAY_REQUEST_STATE_SECRET:}
+  spec:
+    allowed-hosts: ${GATEWAY_SPEC_ALLOWED_HOSTS:}
+    max-redirects: 3
+    timeout: 10s
+    max-bytes: 8388608
+  rate-limit:
+    capacity: ${GATEWAY_RATE_CAPACITY:20}
+    refill-per-second: ${GATEWAY_RATE_REFILL:20}
+    ttl: 1h
+    fail-open: ${GATEWAY_RATE_FAIL_OPEN:false}
+  security:
+    enabled: ${GATEWAY_SECURITY_ENABLED:true}
+    jwt-secret: ${GATEWAY_JWT_SECRET:}
+    allowed-origins: ${GATEWAY_ALLOWED_ORIGINS:http://localhost:3000}
+  dev:
+    tenant-id: ${GATEWAY_DEV_TENANT_ID:}
+    agent-id: ${GATEWAY_DEV_AGENT_ID:}
+    scopes: ${GATEWAY_DEV_SCOPES:}
+  credentials: {}
+
+logging:
+  level:
+    io.mcpgateway: INFO
