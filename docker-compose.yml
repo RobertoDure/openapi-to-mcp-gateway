@@ -1,0 +1,53 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: gateway
+      POSTGRES_USER: gateway
+      POSTGRES_PASSWORD: ${JDBC_PASSWORD:-gateway}
+    ports: ["5432:5432"]
+    volumes: ["postgres-data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gateway -d gateway"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.116.1
+    command: ["--config=/etc/otelcol/config.yml"]
+    volumes: ["./otel-collector.yml:/etc/otelcol/config.yml:ro"]
+    ports: ["4317:4317", "4318:4318", "9464:9464"]
+
+  gateway:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      JDBC_URL: jdbc:postgresql://postgres:5432/gateway?stringtype=unspecified
+      JDBC_USER: gateway
+      JDBC_PASSWORD: ${JDBC_PASSWORD:-gateway}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      GATEWAY_JWT_SECRET: ${GATEWAY_JWT_SECRET:?set GATEWAY_JWT_SECRET in .env}
+      GATEWAY_REQUEST_STATE_SECRET: ${GATEWAY_REQUEST_STATE_SECRET:?set GATEWAY_REQUEST_STATE_SECRET in .env}
+      GATEWAY_SPEC_ALLOWED_HOSTS: ${GATEWAY_SPEC_ALLOWED_HOSTS:-}
+      GATEWAY_ALLOWED_ORIGINS: ${GATEWAY_ALLOWED_ORIGINS:-http://localhost:3000}
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+      GATEWAY_SECURITY_ENABLED: "true"
+    ports: ["8080:8080"]
+
+volumes:
+  postgres-data:
