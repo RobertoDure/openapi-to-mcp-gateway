@@ -14,8 +14,6 @@ import io.mcpgateway.adapter.out.persistence.repository.AuditJpaRepository;
 import io.mcpgateway.adapter.out.persistence.repository.GatewayJpaRepository;
 import io.mcpgateway.adapter.out.persistence.repository.OperationJpaRepository;
 import io.mcpgateway.application.port.out.AgentRepository;
-import io.mcpgateway.application.port.out.AuditReader;
-import io.mcpgateway.application.port.out.AuditWriter;
 import io.mcpgateway.application.port.out.GatewayRepository;
 import io.mcpgateway.application.port.out.OperationRepository;
 import org.springframework.boot.persistence.autoconfigure.EntityScan;
@@ -76,15 +74,5 @@ public class PersistenceConfig {
   @Bean
   AuditRepositoryAdapter auditRepositoryAdapter(AuditJpaRepository repository) {
     return new AuditRepositoryAdapter(repository);
-  }
-
-  @Bean
-  AuditWriter auditWriter(AuditRepositoryAdapter adapter) {
-    return adapter;
-  }
-
-  @Bean
-  AuditReader auditReader(AuditRepositoryAdapter adapter) {
-    return adapter;
   }
 }

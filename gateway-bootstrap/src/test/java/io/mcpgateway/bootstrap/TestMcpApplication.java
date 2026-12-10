@@ -69,11 +69,13 @@ import org.springframework.boot.SpringBootConfiguration;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.Profile;
 import org.springframework.web.servlet.function.RouterFunction;
 import org.springframework.web.servlet.function.ServerResponse;
 
 /** A Spring context for the MCP round-trip gate, wired entirely with in-memory fakes. */
 @SpringBootConfiguration
+@Profile("!smoke")
 @ComponentScan(basePackages = "io.mcpgateway.adapter.in.rest")
 @EnableAutoConfiguration(
     excludeName = {
