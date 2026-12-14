@@ -5,7 +5,7 @@ Docker is **not** available in this environment; see the divergences in
 [PLAN.md](PLAN.md#divergences-from-the-plan).
 
 Every command below was run from the repository root. Final reactor result:
-**123 tests, 0 failures, 3 skipped** (the Docker-gated Redis contract).
+**124 tests, 0 failures, 3 skipped** (the Docker-gated Redis contract).
 
 ---
 
@@ -77,6 +77,11 @@ a getPet call against the weather gateway is refused client-side: "isn't listed"
 
 The same test runs a 50-cycle create → acquire → delete loop and asserts the
 registry never exceeds 8 servers, then reaches zero after deletes.
+
+`ApplicationSmokeTest` boots the **real** `GatewayApplication` composition root
+with H2 (security off, Redis untouched), creates the Petstore gateway through the
+real parser and persistence adapters, performs `GET /api/v1/gateways` over HTTP,
+and a real MCP client lists all 19 tools from `/mcp/{id}`.
 
 ---
 

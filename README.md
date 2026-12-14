@@ -235,7 +235,11 @@ is not prevented; ADR-0007 records the follow-up.
 | Adapters-out | Persistence round trip, SSRF matrix, AES-GCM, WebClient | H2, JDK HttpServer | green |
 | Quotas | One contract suite against InMemory and Redis | JUnit 5, Testcontainers | InMemory green; Redis skipped without Docker |
 
-**Current total:** 123 tests, 0 failures, 3 skipped (Docker-gated Redis contract).
+**Current total:** 124 tests, 0 failures, 3 skipped (Docker-gated Redis contract).
+
+The real composition root is also booted once (`ApplicationSmokeTest`) with H2 and
+security off: it creates the Petstore gateway, serves the admin REST list, and a
+real MCP client lists all 19 tools.
 
 No mocking framework is used in domain or application tests. Fakes implement the
 port and record calls, which is where the port contract gets defined.
