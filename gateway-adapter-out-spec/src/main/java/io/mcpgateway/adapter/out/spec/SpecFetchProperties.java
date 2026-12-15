@@ -12,7 +12,13 @@ public record SpecFetchProperties(
     boolean allowPrivateAddresses) {
 
   public SpecFetchProperties {
-    allowedHosts = allowedHosts == null ? List.of() : List.copyOf(allowedHosts);
+    allowedHosts =
+        allowedHosts == null
+            ? List.of()
+            : allowedHosts.stream()
+                .filter(host -> host != null && !host.isBlank())
+                .map(String::trim)
+                .toList();
     if (maxRedirects < 0 || maxRedirects > 10) {
       throw new IllegalArgumentException("maxRedirects must be between 0 and 10");
     }

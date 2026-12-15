@@ -54,6 +54,10 @@ A Modern client can now run `server/discover`, `tools/list`, and `tools/call`.
 Without Docker, the test suite still runs: persistence is covered on H2, and the
 Redis contract test is skipped only when Docker is absent.
 
+A step-by-step walkthrough (admin JWT, gateway creation, agent provisioning, Java
+SDK and raw HTTP clients, credentials, troubleshooting) is in
+[docs/USAGE.md](docs/USAGE.md).
+
 ---
 
 ## Architecture
