@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>MCP Gateway · Admin</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <svg class="sprite" aria-hidden="true">
+    <symbol id="i-grid" viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></symbol>
+    <symbol id="i-server" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01M11 7.5h5M11 16.5h5"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M16 5.5a3 3 0 0 1 0 5.8M17.5 14.2A5.5 5.5 0 0 1 21 19"/></symbol>
+    <symbol id="i-activity" viewBox="0 0 24 24"><path d="M3 12h4l2.5-7 5 14L17 12h4"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6.7M20 5v6h-6"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.3 7.5 9.5 4.4-1.2 7.5-4.9 7.5-9.5V6Z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="14" r="4"/><path d="m11 11 8-8M16 6l2 2M14 8l2 2"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8Z"/><path d="M18.5 16.5 19 18l1.5.5-1.5.5-.5 1.5-.5-1.5L16.5 18l1.5-.5Z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2.8 19h18.4Z"/><path d="M12 9v4M12 16.5h.01"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6Z"/></symbol>
+    <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6M4 11.5v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4 10 14"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></symbol>
+  </svg>
+
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <span class="brand-mark"><svg><use href="#i-spark"/></svg></span>
+        <span class="brand-copy"><strong>MCP Gateway</strong><small>Admin console</small></span>
+      </div>
+
+      <nav class="nav" aria-label="Sections">
+        <button class="nav-item is-active" data-view="overview">
+          <svg><use href="#i-grid"/></svg><span>Overview</span>
+        </button>
+        <button class="nav-item" data-view="gateways">
+          <svg><use href="#i-server"/></svg><span>Gateways</span>
+          <span class="nav-count" id="navGatewayCount">0</span>
+        </button>
+        <button class="nav-item" data-view="agents">
+          <svg><use href="#i-users"/></svg><span>Agents</span>
+        </button>
+        <button class="nav-item" data-view="audit">
+          <svg><use href="#i-activity"/></svg><span>Audit</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="health-line">
+          <span class="dot" id="healthDot"></span>
+          <span id="healthText">Checking health…</span>
+        </div>
+        <div class="sidebar-actions">
+          <button class="theme-btn" id="themeToggle" title="Toggle theme">
+            <svg class="theme-icon-light"><use href="#i-moon"/></svg>
+            <svg class="theme-icon-dark"><use href="#i-sun"/></svg>
+          </button>
+          <span class="version">v0.1.0</span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open navigation">
+          <svg><use href="#i-menu"/></svg>
+        </button>
+        <div class="titles">
+          <h1 id="pageTitle">Overview</h1>
+          <p id="pageSubtitle">Control plane for your OpenAPI-derived MCP surfaces.</p>
+        </div>
+        <div class="top-actions">
+          <span class="pill tenant-pill" id="tenantPill" title="Active tenant">No tenant</span>
+          <span class="pill conn-pill" id="connPill"><span class="dot"></span><span>Disconnected</span></span>
+          <button class="btn btn-ghost" id="connectionBtn">
+            <svg><use href="#i-key"/></svg><span>Connection</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="content">
+        <!-- Overview -->
+        <section class="view is-active" id="view-overview" aria-labelledby="pageTitle">
+          <div class="hero">
+            <div>
+              <span class="eyebrow">Control plane</span>
+              <h2>Your APIs, agent-ready.</h2>
+              <p>Import an OpenAPI document, expose a scoped MCP surface, and watch every call in one place.</p>
+              <div class="hero-actions">
+                <button class="btn btn-primary" data-action="new-gateway">
+                  <svg><use href="#i-plus"/></svg><span>Register gateway</span>
+                </button>
+                <button class="btn btn-ghost" data-view-link="agents">
+                  <svg><use href="#i-key"/></svg><span>Provision an agent</span>
+                </button>
+              </div>
+            </div>
+            <div class="hero-orbit" aria-hidden="true">
+              <span class="orbit orbit-a"></span>
+              <span class="orbit orbit-b"></span>
+              <span class="orbit-core"><svg><use href="#i-spark"/></svg></span>
+            </div>
+          </div>
+
+          <div class="stat-grid">
+            <article class="stat">
+              <span class="stat-icon tone-teal"><svg><use href="#i-server"/></svg></span>
+              <div><span class="stat-label">Gateways</span><strong id="statGateways">—</strong><small id="statGatewaysNote">across this tenant</small></div>
+            </article>
+            <article class="stat">
+              <span class="stat-icon tone-indigo"><svg><use href="#i-zap"/></svg></span>
+              <div><span class="stat-label">Exposed tools</span><strong id="statTools">—</strong><small>derived from operations</small></div>
+            </article>
+            <article class="stat">
+              <span class="stat-icon tone-amber"><svg><use href="#i-activity"/></svg></span>
+              <div><span class="stat-label">Audit events</span><strong id="statAudit">—</strong><small>fingerprinted calls</small></div>
+            </article>
+            <article class="stat">
+              <span class="stat-icon tone-emerald"><svg><use href="#i-shield"/></svg></span>
+              <div><span class="stat-label">Platform</span><strong id="statHealth">—</strong><small id="statHealthNote">actuator health</small></div>
+            </article>
+          </div>
+
+          <div class="split">
+            <section class="card">
+              <div class="card-head">
+                <div><h3>Recent gateways</h3><p>Newest surfaces in this tenant.</p></div>
+                <button class="btn btn-quiet" data-view-link="gateways">View all</button>
+              </div>
+              <div id="overviewGateways" class="mini-list"></div>
+            </section>
+            <section class="card">
+              <div class="card-head">
+                <div><h3>Recent activity</h3><p>Latest audited tool calls.</p></div>
+                <button class="btn btn-quiet" data-view-link="audit">Open audit</button>
+              </div>
+              <div id="overviewAudit" class="mini-list"></div>
+            </section>
+          </div>
+        </section>
+
+        <!-- Gateways -->
+        <section class="view" id="view-gateways">
+          <div class="view-head">
+            <div><h2>Gateways</h2><p>Register, refresh, inspect, or remove an OpenAPI-derived surface.</p></div>
+            <div class="view-actions">
+              <button class="btn btn-ghost" id="refreshGateways"><svg><use href="#i-refresh"/></svg><span>Refresh</span></button>
+              <button class="btn btn-primary" data-action="new-gateway"><svg><use href="#i-plus"/></svg><span>Register gateway</span></button>
+            </div>
+          </div>
+
+          <div class="card table-card">
+            <div class="table-tools">
+              <label class="search">
+                <svg><use href="#i-search"/></svg>
+                <input id="gatewaySearch" type="search" placeholder="Filter by name, URL, or status" autocomplete="off">
+              </label>
+              <span class="muted" id="gatewaySummary"></span>
+            </div>
+            <div class="table-wrap">
+              <table class="table">
+                <thead>
+                  <tr><th>Name</th><th>Status</th><th>Tools</th><th>Base URL</th><th>Updated</th><th class="right">Actions</th></tr>
+                </thead>
+                <tbody id="gatewayRows"></tbody>
+              </table>
+              <div class="empty" id="gatewayEmpty" hidden>
+                <span class="empty-icon"><svg><use href="#i-server"/></svg></span>
+                <h4>No gateways yet</h4>
+                <p>Register an OpenAPI document to derive your first MCP tool surface.</p>
+                <button class="btn btn-primary" data-action="new-gateway"><svg><use href="#i-plus"/></svg><span>Register gateway</span></button>
+              </div>
+            </div>
+            <div class="table-foot">
+              <span id="gatewayRange" class="muted"></span>
+              <div class="pager">
+                <button class="btn btn-quiet" id="gatewayPrev">Previous</button>
+                <span id="gatewayPage" class="page-num">1</span>
+                <button class="btn btn-quiet" id="gatewayNext">Next</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Agents -->
+        <section class="view" id="view-agents">
+          <div class="view-head">
+            <div><h2>Agents</h2><p>Issue opaque keys scoped to the tools an agent may see and call.</p></div>
+          </div>
+          <div class="split split-wide">
+            <section class="card form-card">
+              <div class="card-head"><div><h3>Provision an agent</h3><p>The key is shown once. Store it before leaving this page.</p></div></div>
+              <form id="agentForm" class="form">
+                <label class="field">
+                  <span>Name</span>
+                  <input name="name" required maxlength="80" placeholder="research-assistant" autocomplete="off">
+                  <small>A label for the operator, not the agent.</small>
+                </label>
+                <label class="field">
+                  <span>Scopes</span>
+                  <input name="scopes" placeholder="read:pets, write:pets" autocomplete="off">
+                  <small>Comma-separated. An operation is visible only when every required scope is present.</small>
+                </label>
+                <div class="chip-row" aria-label="Scope presets">
+                  <button type="button" class="chip" data-scopes="read:pets,write:pets">Petstore</button>
+                  <button type="button" class="chip" data-scopes="pets:read,pets:write">Read + write</button>
+                  <button type="button" class="chip" data-scopes="admin">Admin</button>
+                </div>
+                <button class="btn btn-primary" type="submit"><svg><use href="#i-key"/></svg><span>Create agent</span></button>
+              </form>
+            </section>
+            <section class="card">
+              <div class="card-head"><div><h3>How access works</h3><p>Least privilege at the tool level.</p></div></div>
+              <ul class="info-list">
+                <li><span class="info-icon"><svg><use href="#i-shield"/></svg></span><div><strong>Scoped visibility</strong><p>A tool without a matching scope does not appear in <code>tools/list</code>.</p></div></li>
+                <li><span class="info-icon"><svg><use href="#i-key"/></svg></span><div><strong>Key format</strong><p>Keys are <code>agentId.secret</code>. Only a hash is stored after creation.</p></div></li>
+                <li><span class="info-icon"><svg><use href="#i-db"/></svg></span><div><strong>Quotas</strong><p>Calls pass through a per-gateway, per-agent token bucket.</p></div></li>
+              </ul>
+            </section>
+          </div>
+
+          <section class="card credential-card" id="agentResult" hidden>
+            <div class="credential-head">
+              <span class="stat-icon tone-emerald"><svg><use href="#i-check"/></svg></span>
+              <div><h3>Agent created</h3><p id="agentResultName"></p></div>
+              <button class="icon-btn" data-close="agentResult" aria-label="Dismiss"><svg><use href="#i-x"/></svg></button>
+            </div>
+            <div class="credential-row">
+              <code id="agentKey"></code>
+              <button class="btn btn-ghost" id="copyAgentKey"><svg><use href="#i-copy"/></svg><span>Copy key</span></button>
+            </div>
+            <p class="warn"><svg><use href="#i-alert"/></svg><span>This secret is displayed once. Provision a new agent if it is lost.</span></p>
+          </section>
+        </section>
+
+        <!-- Audit -->
+        <section class="view" id="view-audit">
+          <div class="view-head">
+            <div><h2>Audit</h2><p>Every tool call, with caller, target, latency, outcome, and a fingerprint — never raw arguments.</p></div>
+            <button class="btn btn-ghost" id="refreshAudit"><svg><use href="#i-refresh"/></svg><span>Refresh</span></button>
+          </div>
+
+          <div class="card filter-card">
+            <label class="field compact"><span>Gateway</span><select id="auditGateway"><option value="">All gateways</option></select></label>
+            <label class="field compact"><span>Agent ID</span><input id="auditAgent" placeholder="UUID" autocomplete="off"></label>
+            <label class="field compact"><span>From</span><input id="auditFrom" type="datetime-local"></label>
+            <label class="field compact"><span>To</span><input id="auditTo" type="datetime-local"></label>
+            <div class="filter-actions">
+              <button class="btn btn-primary" id="applyAudit">Apply</button>
+              <button class="btn btn-quiet" id="resetAudit">Reset</button>
+            </div>
+          </div>
+
+          <div class="card table-card">
+            <div class="table-wrap">
+              <table class="table">
+                <thead><tr><th>Time</th><th>Tool</th><th>Outcome</th><th>Latency</th><th>Agent</th><th>Fingerprint</th></tr></thead>
+                <tbody id="auditRows"></tbody>
+              </table>
+              <div class="empty" id="auditEmpty" hidden>
+                <span class="empty-icon"><svg><use href="#i-activity"/></svg></span>
+                <h4>No audit events</h4>
+                <p>Tool calls appear here as soon as an agent invokes a gateway.</p>
+              </div>
+            </div>
+            <div class="table-foot">
+              <span id="auditRange" class="muted"></span>
+              <div class="pager">
+                <button class="btn btn-quiet" id="auditPrev">Previous</button>
+                <span id="auditPage" class="page-num">1</span>
+                <button class="btn btn-quiet" id="auditNext">Next</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Connection dialog -->
+  <div class="overlay" id="connectionModal" hidden>
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="connectionTitle">
+      <header class="dialog-head">
+        <div><span class="eyebrow">Access</span><h2 id="connectionTitle">Connect the console</h2></div>
+        <button class="icon-btn" data-close="connectionModal" aria-label="Close"><svg><use href="#i-x"/></svg></button>
+      </header>
+      <p class="dialog-lead">The admin API uses an HS256 JWT and an <code>X-Tenant-Id</code> header. The MCP endpoint uses a separate agent key.</p>
+      <form id="connectionForm" class="form">
+        <label class="field">
+          <span>Admin JWT</span>
+          <textarea name="token" rows="3" placeholder="eyJhbGciOiJIUzI1NiIs…" spellcheck="false"></textarea>
+          <small>Generate one with <code>scripts/dev-jwt.sh</code>. Stored in this browser only.</small>
+        </label>
+        <label class="field">
+          <span>Tenant ID</span>
+          <input name="tenant" placeholder="00000000-0000-0000-0000-000000000001" autocomplete="off">
+          <small>Sent as <code>X-Tenant-Id</code> on every admin request.</small>
+        </label>
+        <div class="connection-status" id="connectionStatus"><span class="dot"></span><span>Not tested</span></div>
+        <footer class="dialog-foot">
+          <button type="button" class="btn btn-quiet" id="clearConnection">Clear</button>
+          <button type="submit" class="btn btn-primary"><svg><use href="#i-shield"/></svg><span>Save & test</span></button>
+        </footer>
+      </form>
+    </div>
+  </div>
+
+  <!-- Create gateway dialog -->
+  <div class="overlay" id="gatewayModal" hidden>
+    <div class="dialog dialog-wide" role="dialog" aria-modal="true" aria-labelledby="gatewayTitle">
+      <header class="dialog-head">
+        <div><span class="eyebrow">Import</span><h2 id="gatewayTitle">Register a gateway</h2></div>
+        <button class="icon-btn" data-close="gatewayModal" aria-label="Close"><svg><use href="#i-x"/></svg></button>
+      </header>
+      <form id="gatewayForm" class="form">
+        <label class="field">
+          <span>Name</span>
+          <input name="name" required maxlength="80" placeholder="petstore" autocomplete="off">
+        </label>
+        <div class="segmented" role="tablist" aria-label="Specification source">
+          <button type="button" class="seg is-active" data-source="url" role="tab" aria-selected="true">From URL</button>
+          <button type="button" class="seg" data-source="inline" role="tab" aria-selected="false">Paste document</button>
+        </div>
+        <div data-source-panel="url">
+          <label class="field">
+            <span>Specification URL</span>
+            <input name="specUrl" type="url" placeholder="https://petstore3.swagger.io/api/v3/openapi.json" autocomplete="off">
+            <small>The host must be public and, when configured, on <code>GATEWAY_SPEC_ALLOWED_HOSTS</code>.</small>
+          </label>
+        </div>
+        <div data-source-panel="inline" hidden>
+          <label class="field">
+            <span>OpenAPI document</span>
+            <textarea name="specDocument" rows="10" placeholder="{ &quot;openapi&quot;: &quot;3.0.3&quot;, … }" spellcheck="false"></textarea>
+            <small>JSON or YAML. References are resolved at import.</small>
+          </label>
+          <label class="file-drop">
+            <input type="file" id="specFile" accept=".json,.yaml,.yml,application/json,text/yaml">
+            <svg><use href="#i-db"/></svg>
+            <span><strong>Choose a file</strong><small>or drop a .json/.yaml document</small></span>
+          </label>
+        </div>
+        <footer class="dialog-foot">
+          <button type="button" class="btn btn-quiet" data-close="gatewayModal">Cancel</button>
+          <button type="submit" class="btn btn-primary"><svg><use href="#i-plus"/></svg><span>Register</span></button>
+        </footer>
+      </form>
+    </div>
+  </div>
+
+  <!-- Tools drawer -->
+  <div class="overlay drawer-overlay" id="toolsOverlay" hidden>
+    <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="toolsTitle">
+      <header class="dialog-head">
+        <div><span class="eyebrow">Surface</span><h2 id="toolsTitle">Tools</h2><p id="toolsSubtitle" class="muted"></p></div>
+        <button class="icon-btn" data-close="toolsOverlay" aria-label="Close"><svg><use href="#i-x"/></svg></button>
+      </header>
+      <div class="drawer-body" id="toolsBody"></div>
+    </aside>
+  </div>
+
+  <!-- Schema modal -->
+  <div class="overlay" id="schemaModal" hidden>
+    <div class="dialog dialog-wide" role="dialog" aria-modal="true" aria-labelledby="schemaTitle">
+      <header class="dialog-head">
+        <div><span class="eyebrow">Input schema</span><h2 id="schemaTitle">Schema</h2></div>
+        <button class="icon-btn" data-close="schemaModal" aria-label="Close"><svg><use href="#i-x"/></svg></button>
+      </header>
+      <div class="schema-wrap"><pre id="schemaBody"></pre></div>
+      <footer class="dialog-foot">
+        <button class="btn btn-ghost" id="copySchema"><svg><use href="#i-copy"/></svg><span>Copy JSON</span></button>
+        <button class="btn btn-primary" data-close="schemaModal">Done</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Confirm dialog -->
+  <div class="overlay" id="confirmModal" hidden>
+    <div class="dialog dialog-narrow" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <header class="dialog-head">
+        <div><span class="eyebrow">Confirm</span><h2 id="confirmTitle">Delete gateway?</h2></div>
+        <button class="icon-btn" data-close="confirmModal" aria-label="Close"><svg><use href="#i-x"/></svg></button>
+      </header>
+      <p class="dialog-lead" id="confirmText"></p>
+      <footer class="dialog-foot">
+        <button class="btn btn-quiet" data-close="confirmModal">Cancel</button>
+        <button class="btn btn-danger" id="confirmAction">Delete</button>
+      </footer>
+    </div>
+  </div>
+
+  <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
