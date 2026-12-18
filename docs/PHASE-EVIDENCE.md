@@ -5,7 +5,7 @@ Docker is **not** available in this environment; see the divergences in
 [PLAN.md](PLAN.md#divergences-from-the-plan).
 
 Every command below was run from the repository root. Final reactor result:
-**124 tests, 0 failures, 3 skipped** (the Docker-gated Redis contract).
+**126 tests, 0 failures, 3 skipped** (the Docker-gated Redis contract).
 
 ---
 
@@ -17,8 +17,8 @@ BUILD SUCCESS
 ```
 
 The final reactor run covers Spotless, Checkstyle, Maven Enforcer, JUnit 5,
-jqwik, ArchUnit, MockMvc, the MCP SDK client, H2 persistence, and the SSRF /
-AES-GCM / WebClient adapter tests.
+jqwik, ArchUnit, MockMvc, the MCP SDK client, H2 persistence, the SSRF /
+AES-GCM / WebClient adapter tests, and the admin console shell/assets.
 
 ### The core has no third-party jars
 
@@ -123,6 +123,12 @@ GET    /api/v1/gateways/{id}       404 problem+json, code=not_found
 POST   /api/v1/agents              201, key shown once
 tenant mismatch                    404
 ```
+
+The admin console is served by the app at `/` → `/admin/`; `DashboardTest`
+asserts the redirect, the HTML shell, and both static assets. The console forms
+were also driven in headless Chromium against a seeded H2 instance: gateway
+creation, agent provisioning, deletion with confirmation, and refresh all
+completed through the UI.
 
 Persistence is exercised on H2 in PostgreSQL mode:
 

@@ -15,7 +15,18 @@ curl -s localhost:8080/actuator/health
 Compose starts Postgres 16, Redis 7, an OTel collector, and the gateway. Flyway
 creates the schema on first boot.
 
-## 2. Mint an admin token
+## 2. Open the admin console
+
+Browse to [http://localhost:8080/](http://localhost:8080/) (it redirects to
+`/admin/`). The console is served by the gateway itself.
+
+In **Connection**, paste the admin JWT and tenant ID. They are stored in this
+browser's `localStorage` and sent as `Authorization` / `X-Tenant-Id`. Prefer a
+short-lived JWT and clear the connection when you are done on a shared machine.
+
+![Admin overview](screenshots/overview.png)
+
+## 3. Mint an admin token
 
 Admin routes require an HS256 JWT signed with `GATEWAY_JWT_SECRET`:
 
@@ -28,7 +39,7 @@ TENANT=00000000-0000-0000-0000-000000000001
 Every admin request also carries `X-Tenant-Id`. The dev script puts the tenant in
 the JWT, but the controllers read the header; pass both.
 
-## 3. Register a gateway
+## 4. Register a gateway
 
 From a public URL (the host must be public; add it to
 `GATEWAY_SPEC_ALLOWED_HOSTS` if you set an allow-list):
@@ -61,7 +72,8 @@ PY
 )"
 ```
 
-The response contains `gatewayId`, `toolCount`, and `status: READY`.
+The response contains `gatewayId`, `toolCount`, and `status: READY`. The
+same flow is available in the console under **Gateways → Register gateway**.
 
 Inspect the surface:
 
@@ -70,7 +82,7 @@ curl -s localhost:8080/api/v1/gateways/$GATEWAY_ID/tools \
   -H "Authorization: Bearer $TOKEN" -H "X-Tenant-Id: $TENANT" | jq
 ```
 
-## 4. Provision an agent
+## 5. Provision an agent
 
 MCP callers use an opaque agent key, not the admin JWT:
 
@@ -87,7 +99,7 @@ The key is shown **once**. Scopes are what makes a tool visible: an operation
 whose security requirement needs a scope the agent lacks does not appear in
 `tools/list`, and a call for it is rejected.
 
-## 5. Connect an MCP client
+## 6. Connect an MCP client
 
 The gateway speaks **Modern (2026-07-28)** only. Common desktop clients that still
 speak Legacy (2025-11-25) cannot talk to it; use the MCP Java SDK, or a client
@@ -136,7 +148,7 @@ For a call, set `Mcp-Method: tools/call` and `Mcp-Name: <tool>`, and send
 `params: {name: "...", arguments: {...}}`. The SDK client is the supported path;
 the raw form is useful for debugging.
 
-## 6. Inspect the result and the audit
+## 7. Inspect the result and the audit
 
 ```bash
 curl -s "localhost:8080/api/v1/audit?gatewayId=$GATEWAY_ID" \
@@ -146,7 +158,7 @@ curl -s "localhost:8080/api/v1/audit?gatewayId=$GATEWAY_ID" \
 Each row has the tool, caller, tenant, latency, outcome, and a SHA-256
 `requestFingerprint` — never the arguments themselves.
 
-## 7. Upstream credentials (optional)
+## 8. Upstream credentials (optional)
 
 By default, no credential is sent upstream. To inject a gateway-owned credential,
 configure it in a properties file (or `SPRING_APPLICATION_JSON`), keyed by the

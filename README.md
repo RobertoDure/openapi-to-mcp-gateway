@@ -51,6 +51,31 @@ curl -s -X POST localhost:8080/api/v1/gateways \
 The MCP endpoint for that gateway is `POST http://localhost:8080/mcp/{gatewayId}`.
 A Modern client can now run `server/discover`, `tools/list`, and `tools/call`.
 
+### Admin console
+
+Open [http://localhost:8080/](http://localhost:8080/) — it redirects to `/admin/`.
+The console is served by the gateway itself: no separate frontend build, no CDN,
+no extra infrastructure. Paste an admin JWT and tenant in **Connection**; the token
+is kept in this browser’s `localStorage` and sent as a Bearer header.
+
+![Admin overview](docs/screenshots/overview.png)
+
+It covers every admin operation:
+
+- **Overview** — gateway/tool/audit counts, platform health, recent activity.
+- **Gateways** — register from a URL or pasted document, inspect the derived tool
+  surface and JSON schemas, refresh, delete.
+- **Agents** — provision scoped keys; the key is shown once with a copy action.
+- **Audit** — filter by gateway, agent, and time; outcome, latency, and fingerprint.
+- **Dark mode and mobile layout** are built in.
+
+| | |
+|---|---|
+| ![Gateway list](docs/screenshots/gateways.png) | ![Tool drawer](docs/screenshots/tools.png) |
+| ![Agent provisioning](docs/screenshots/agents.png) | ![Audit](docs/screenshots/audit.png) |
+
+A step-by-step walkthrough is in [docs/USAGE.md](docs/USAGE.md).
+
 Without Docker, the test suite still runs: persistence is covered on H2, and the
 Redis contract test is skipped only when Docker is absent.
 
@@ -238,8 +263,9 @@ is not prevented; ADR-0007 records the follow-up.
 | Adapters-in | REST lifecycle + MCP discover/list/call against two gateways | MockMvc, MCP SDK client | green |
 | Adapters-out | Persistence round trip, SSRF matrix, AES-GCM, WebClient | H2, JDK HttpServer | green |
 | Quotas | One contract suite against InMemory and Redis | JUnit 5, Testcontainers | InMemory green; Redis skipped without Docker |
+| Console | Shell and assets are served; forms exercised in a headless browser | MockMvc, Chromium | green |
 
-**Current total:** 124 tests, 0 failures, 3 skipped (Docker-gated Redis contract).
+**Current total:** 126 tests, 0 failures, 3 skipped (Docker-gated Redis contract).
 
 The real composition root is also booted once (`ApplicationSmokeTest`) with H2 and
 security off: it creates the Petstore gateway, serves the admin REST list, and a
