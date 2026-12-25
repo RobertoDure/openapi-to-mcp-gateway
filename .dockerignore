@@ -3,3 +3,6 @@ target/
 .m2/
 *.log
 docs/demo.gif
+frontend/node_modules
+frontend/.node
+frontend/dist

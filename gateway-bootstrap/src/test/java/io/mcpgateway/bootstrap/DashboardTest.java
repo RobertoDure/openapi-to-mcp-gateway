@@ -6,6 +6,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import org.hamcrest.Matchers;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,7 +16,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
-/** The admin console and its assets are served by the application itself. */
+/** The React console and its assets are served by the application itself. */
 @SpringBootTest(
     classes = TestMcpApplication.class,
     webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -38,7 +39,7 @@ class DashboardTest {
   }
 
   @Test
-  void consoleIsServedWithItsAssets() throws Exception {
+  void consoleShellAndDeepLinksAreServed() throws Exception {
     mvc.perform(get("/admin/"))
         .andExpect(status().isOk())
         .andExpect(forwardedUrl("/admin/index.html"));
@@ -46,16 +47,16 @@ class DashboardTest {
     mvc.perform(get("/admin/index.html"))
         .andExpect(status().isOk())
         .andExpect(content().contentTypeCompatibleWith(MediaType.TEXT_HTML))
-        .andExpect(content().string(org.hamcrest.Matchers.containsString("Admin console")))
-        .andExpect(content().string(org.hamcrest.Matchers.containsString("app.js")));
+        .andExpect(content().string(Matchers.containsString("id=\"root\"")))
+        .andExpect(content().string(Matchers.containsString("/admin/assets/")));
 
-    mvc.perform(get("/admin/app.js"))
+    // BrowserRouter deep link: the server returns the shell, React routes it.
+    mvc.perform(get("/admin/gateways"))
         .andExpect(status().isOk())
-        .andExpect(content().string(org.hamcrest.Matchers.containsString("loadGateways")));
+        .andExpect(content().string(Matchers.containsString("id=\"root\"")));
 
-    mvc.perform(get("/admin/styles.css"))
+    mvc.perform(get("/admin/favicon.svg"))
         .andExpect(status().isOk())
-        .andExpect(content().contentTypeCompatibleWith("text/css"))
-        .andExpect(content().string(org.hamcrest.Matchers.containsString("--sidebar-w")));
+        .andExpect(content().contentTypeCompatibleWith("image/svg+xml"));
   }
 }

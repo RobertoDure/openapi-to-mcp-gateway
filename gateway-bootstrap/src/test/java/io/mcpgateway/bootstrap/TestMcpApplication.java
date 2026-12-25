@@ -51,6 +51,7 @@ import io.mcpgateway.application.usecase.ListToolsService;
 import io.mcpgateway.application.usecase.ProvisionAgentService;
 import io.mcpgateway.application.usecase.QueryAuditService;
 import io.mcpgateway.application.usecase.RefreshGatewayService;
+import io.mcpgateway.bootstrap.config.WebMvcConfig;
 import io.mcpgateway.domain.agent.Scopes;
 import io.mcpgateway.domain.invocation.UpstreamResponse;
 import io.mcpgateway.domain.operation.SpecDocument;
@@ -69,6 +70,7 @@ import org.springframework.boot.SpringBootConfiguration;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Profile;
 import org.springframework.web.servlet.function.RouterFunction;
 import org.springframework.web.servlet.function.ServerResponse;
@@ -76,6 +78,7 @@ import org.springframework.web.servlet.function.ServerResponse;
 /** A Spring context for the MCP round-trip gate, wired entirely with in-memory fakes. */
 @SpringBootConfiguration
 @Profile("!smoke")
+@Import(WebMvcConfig.class)
 @ComponentScan(basePackages = "io.mcpgateway.adapter.in.rest")
 @EnableAutoConfiguration(
     excludeName = {
