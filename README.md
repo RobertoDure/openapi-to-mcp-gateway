@@ -54,9 +54,14 @@ A Modern client can now run `server/discover`, `tools/list`, and `tools/call`.
 ### Admin console
 
 Open [http://localhost:8080/](http://localhost:8080/) — it redirects to `/admin/`.
-The console is served by the gateway itself: no separate frontend build, no CDN,
-no extra infrastructure. Paste an admin JWT and tenant in **Connection**; the token
-is kept in this browser’s `localStorage` and sent as a Bearer header.
+
+The console is a **React 19 + TypeScript** app in [`frontend/`](frontend/), built
+with Vite and packaged into the boot jar by Maven. It uses TanStack Query for server
+state, React Router for sections, and React Hook Form + Zod for typed forms. There
+is no CDN, no separate frontend server, and no extra infrastructure in production.
+
+Paste an admin JWT and tenant in **Connection**; they are kept in this browser’s
+`localStorage` and sent as Bearer / `X-Tenant-Id` headers.
 
 ![Admin overview](docs/screenshots/overview.png)
 
@@ -74,14 +79,27 @@ It covers every admin operation:
 | ![Gateway list](docs/screenshots/gateways.png) | ![Tool drawer](docs/screenshots/tools.png) |
 | ![Agent provisioning](docs/screenshots/agents.png) | ![Audit](docs/screenshots/audit.png) |
 
-A step-by-step walkthrough is in [docs/USAGE.md](docs/USAGE.md).
-
-Without Docker, the test suite still runs: persistence is covered on H2, and the
-Redis contract test is skipped only when Docker is absent.
-
 A step-by-step walkthrough (admin JWT, gateway creation, agent provisioning, Java
 SDK and raw HTTP clients, credentials, troubleshooting) is in
 [docs/USAGE.md](docs/USAGE.md).
+
+### Developing the console
+
+```bash
+cd frontend
+npm install
+npm run dev       # http://localhost:5173/admin/, proxies /api to :8080
+npm run lint
+npm test
+```
+
+The Maven build runs `npm ci` and `npm run build` through
+`frontend-maven-plugin`, so `./mvnw verify` builds the console and packages it
+into the boot jar. See [`frontend/README.md`](frontend/README.md) for the React
+structure and integration details.
+
+Without Docker, the backend test suite still runs: persistence is covered on H2,
+and the Redis contract test is skipped only when Docker is absent.
 
 ---
 
@@ -263,9 +281,10 @@ is not prevented; ADR-0007 records the follow-up.
 | Adapters-in | REST lifecycle + MCP discover/list/call against two gateways | MockMvc, MCP SDK client | green |
 | Adapters-out | Persistence round trip, SSRF matrix, AES-GCM, WebClient | H2, JDK HttpServer | green |
 | Quotas | One contract suite against InMemory and Redis | JUnit 5, Testcontainers | InMemory green; Redis skipped without Docker |
-| Console | Shell and assets are served; forms exercised in a headless browser | MockMvc, Chromium | green |
+| Console | React shell, deep links, assets; forms exercised in a headless browser | Vitest, MockMvc, Chromium | green |
 
-**Current total:** 126 tests, 0 failures, 3 skipped (Docker-gated Redis contract).
+**Current total:** 126 backend tests + 2 frontend tests, 0 failures, 3 backend tests
+skipped (Docker-gated Redis contract).
 
 The real composition root is also booted once (`ApplicationSmokeTest`) with H2 and
 security off: it creates the Petstore gateway, serves the admin REST list, and a

@@ -5,7 +5,7 @@ Docker is **not** available in this environment; see the divergences in
 [PLAN.md](PLAN.md#divergences-from-the-plan).
 
 Every command below was run from the repository root. Final reactor result:
-**126 tests, 0 failures, 3 skipped** (the Docker-gated Redis contract).
+**126 backend tests + 2 frontend tests, 0 failures, 3 backend skipped** (the Docker-gated Redis contract).
 
 ---
 
@@ -124,11 +124,13 @@ POST   /api/v1/agents              201, key shown once
 tenant mismatch                    404
 ```
 
-The admin console is served by the app at `/` → `/admin/`; `DashboardTest`
-asserts the redirect, the HTML shell, and both static assets. The console forms
-were also driven in headless Chromium against a seeded H2 instance: gateway
-creation, agent provisioning, deletion with confirmation, and refresh all
-completed through the UI.
+The React admin console is served by the app at `/` → `/admin/`; `DashboardTest`
+asserts the redirect, the React shell, a deep link, and the favicon. The frontend
+has its own Vitest suite and the Maven build runs `npm ci`, `npm run build`, and
+`npm test` through `frontend-maven-plugin`. The console forms were driven in
+headless Chromium against a seeded H2 instance: gateway creation, agent
+provisioning, deletion with confirmation, and refresh all completed through the
+UI.
 
 Persistence is exercised on H2 in PostgreSQL mode:
 
