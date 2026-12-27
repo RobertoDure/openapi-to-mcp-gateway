@@ -31,12 +31,13 @@ short-lived JWT and clear the connection when you are done on a shared machine.
 Admin routes require an HS256 JWT signed with `GATEWAY_JWT_SECRET`:
 
 ```bash
-set -a; . ./.env; set +a
 TOKEN=$(./scripts/dev-jwt.sh)
 TENANT=00000000-0000-0000-0000-000000000001
 ```
 
-Every admin request also carries `X-Tenant-Id`. The dev script puts the tenant in
+`dev-jwt.sh` reads `GATEWAY_JWT_SECRET` from the environment, then
+`<repo>/.env.local`, then `<repo>/.env`. It works from any directory. Every
+admin request also carries `X-Tenant-Id`. The dev script puts the tenant in
 the JWT, but the controllers read the header; pass both.
 
 ## 4. Register a gateway

@@ -37,7 +37,7 @@ open http://localhost:8080/actuator/health
 Register a gateway from the public Petstore document:
 
 ```bash
-TOKEN=$(./scripts/dev-jwt.sh)   # local HS256 token, see scripts/
+TOKEN=$(./scripts/dev-jwt.sh)   # reads GATEWAY_JWT_SECRET from .env
 TENANT=00000000-0000-0000-0000-000000000001
 
 curl -s -X POST localhost:8080/api/v1/gateways \
