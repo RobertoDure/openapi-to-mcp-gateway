@@ -3,8 +3,9 @@
 #
 # Secret resolution order:
 #   1. GATEWAY_JWT_SECRET in the environment
-#   2. GATEWAY_JWT_SECRET in <repo>/.env.local
-#   3. GATEWAY_JWT_SECRET in <repo>/.env
+#   2. GATEWAY_JWT_SECRET from the running docker compose `gateway` service
+#   3. GATEWAY_JWT_SECRET in <repo>/.env.local
+#   4. GATEWAY_JWT_SECRET in <repo>/.env
 #
 # The .env file is parsed for this one key only; it is never sourced.
 set -euo pipefail
@@ -31,17 +32,40 @@ load_secret_from_file() {
   return 0
 }
 
+load_secret_from_container() {
+  command -v docker >/dev/null 2>&1 || return 1
+  local value
+  # The gateway's environment is the source of truth for a running demo.
+  [[ -n "$(docker compose --project-directory "$ROOT_DIR" ps --quiet gateway 2>/dev/null || true)" ]] \
+    || return 1
+  value="$(docker compose --project-directory "$ROOT_DIR" exec -T gateway \
+    printenv GATEWAY_JWT_SECRET 2>/dev/null | tr -d '\r\n' || true)"
+  [[ -n "$value" ]] || return 1
+  GATEWAY_JWT_SECRET="$value"
+  export GATEWAY_JWT_SECRET
+  echo "Using GATEWAY_JWT_SECRET from the running gateway container" >&2
+  return 0
+}
+
 if [[ -z "${GATEWAY_JWT_SECRET:-}" ]]; then
-  for candidate in "$ROOT_DIR/.env.local" "$ROOT_DIR/.env"; do
-    if load_secret_from_file "$candidate"; then
-      break
-    fi
-  done
+  if ! load_secret_from_container; then
+    for candidate in "$ROOT_DIR/.env.local" "$ROOT_DIR/.env"; do
+      if load_secret_from_file "$candidate"; then
+        break
+      fi
+    done
+  fi
 fi
 
 if [[ -z "${GATEWAY_JWT_SECRET:-}" ]]; then
   cat >&2 <<'EOF'
-GATEWAY_JWT_SECRET is not set, and no .env or .env.local containing it was found.
+GATEWAY_JWT_SECRET is not set.
+
+Checked, in order:
+  1. the environment
+  2. the running docker compose "gateway" service
+  3. <repo>/.env.local
+  4. <repo>/.env
 
 Create one at the repository root:
   printf 'GATEWAY_JWT_SECRET=%s\n' "$(openssl rand -base64 48)" >> .env
