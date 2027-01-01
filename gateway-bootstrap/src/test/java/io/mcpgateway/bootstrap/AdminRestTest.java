@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -100,6 +101,65 @@ class AdminRestTest {
     mvc.perform(get("/api/v1/gateways/" + gatewayId).header("X-Tenant-Id", tenant))
         .andExpect(status().isNotFound())
         .andExpect(jsonPath("$.code").value("not_found"));
+  }
+
+  @Test
+  void editsGatewayDetailsAndStoresCredential() throws Exception {
+    MvcResult created =
+        mvc.perform(
+                post("/api/v1/gateways")
+                    .header("X-Tenant-Id", tenant)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"name\":\"editable\",\"specUrl\":\"https://spec.test/pets\"}"))
+            .andExpect(status().isCreated())
+            .andReturn();
+    String gatewayId = JsonPath.read(created.getResponse().getContentAsString(), "$.gatewayId");
+
+    mvc.perform(
+            put("/api/v1/gateways/" + gatewayId)
+                .header("X-Tenant-Id", tenant)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    "{\"name\":\"edited\",\"baseUrl\":\"https://api-v2.test\",\"specUrl\":\"https://spec.test/v2\"}"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.name").value("edited"))
+        .andExpect(jsonPath("$.baseUrl").value("https://api-v2.test"))
+        .andExpect(jsonPath("$.specUrl").value("https://spec.test/v2"))
+        .andExpect(jsonPath("$.toolCount").value(3));
+
+    mvc.perform(get("/api/v1/gateways/" + gatewayId + "/credential").header("X-Tenant-Id", tenant))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.configured").value(false));
+
+    mvc.perform(
+            put("/api/v1/gateways/" + gatewayId + "/credential")
+                .header("X-Tenant-Id", tenant)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    "{\"kind\":\"API_KEY_HEADER\",\"parameterName\":\"X-API-KEY\",\"secret\":\"top-secret\"}"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.configured").value(true))
+        .andExpect(jsonPath("$.kind").value("API_KEY_HEADER"))
+        .andExpect(jsonPath("$.parameterName").value("X-API-KEY"))
+        .andExpect(jsonPath("$.source").value("database"))
+        .andExpect(jsonPath("$.secret").doesNotExist());
+
+    mvc.perform(
+            put("/api/v1/gateways/" + gatewayId + "/credential")
+                .header("X-Tenant-Id", tenant)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    "{\"kind\":\"API_KEY_HEADER\",\"parameterName\":\"X-API-KEY\",\"secret\":\"\"}"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.configured").value(true));
+
+    mvc.perform(
+            delete("/api/v1/gateways/" + gatewayId + "/credential").header("X-Tenant-Id", tenant))
+        .andExpect(status().isNoContent());
+
+    mvc.perform(get("/api/v1/gateways/" + gatewayId + "/credential").header("X-Tenant-Id", tenant))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.configured").value(false));
   }
 
   @Test

@@ -2,6 +2,7 @@ package io.mcpgateway.adapter.out.persistence;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.mcpgateway.adapter.out.persistence.repository.UpstreamCredentialJpaRepository;
 import io.mcpgateway.application.port.out.AuditQuery;
 import io.mcpgateway.application.port.out.AuditSlice;
 import io.mcpgateway.domain.agent.Agent;
@@ -13,7 +14,10 @@ import io.mcpgateway.domain.gateway.GatewayId;
 import io.mcpgateway.domain.gateway.GatewayStatus;
 import io.mcpgateway.domain.gateway.SpecHash;
 import io.mcpgateway.domain.gateway.TenantId;
+import io.mcpgateway.domain.invocation.Credential;
+import io.mcpgateway.domain.invocation.CredentialKind;
 import io.mcpgateway.domain.invocation.InvocationOutcome;
+import io.mcpgateway.domain.invocation.Secret;
 import io.mcpgateway.domain.operation.HttpMethod;
 import io.mcpgateway.domain.operation.Operation;
 import io.mcpgateway.domain.operation.Parameter;
@@ -24,6 +28,7 @@ import io.mcpgateway.domain.schema.ScalarSchema;
 import io.mcpgateway.domain.schema.ScalarType;
 import io.mcpgateway.domain.schema.SchemaMeta;
 import io.mcpgateway.domain.schema.SchemaNode;
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -50,6 +55,8 @@ class PersistenceAdapterTest {
   @Autowired OperationRepositoryAdapter operations;
   @Autowired AgentRepositoryAdapter agents;
   @Autowired AuditRepositoryAdapter audit;
+  @Autowired GatewayCredentialRepositoryAdapter credentials;
+  @Autowired UpstreamCredentialJpaRepository credentialRows;
 
   private static final TenantId TENANT = new TenantId(UUID.randomUUID());
 
@@ -160,6 +167,34 @@ class PersistenceAdapterTest {
         .containsExactlyInAnyOrder("getPet", "listPets");
     assertThat(slice.entries())
         .allSatisfy(entry -> assertThat(entry.requestFingerprint()).matches("[0-9a-f]{64}"));
+  }
+
+  @Test
+  void credentialsRoundTripAndStoreCiphertext() {
+    Gateway gateway = gateway("credentials");
+    gateways.save(gateway);
+    Credential credential =
+        new Credential(CredentialKind.API_KEY_HEADER, "X-API-KEY", Secret.of("super-secret"));
+    Instant storedAt = Instant.parse("2026-01-02T00:00:00Z");
+
+    credentials.save(gateway.id(), credential, storedAt);
+
+    assertThat(credentials.find(gateway.id())).contains(credential);
+    assertThat(credentials.metadata(gateway.id()))
+        .get()
+        .satisfies(
+            metadata -> {
+              assertThat(metadata.kind()).isEqualTo(CredentialKind.API_KEY_HEADER);
+              assertThat(metadata.parameterName()).isEqualTo("X-API-KEY");
+              assertThat(metadata.storedAt()).isEqualTo(storedAt);
+            });
+    assertThat(credentialRows.findByGatewayId(gateway.id().value()))
+        .get()
+        .extracting(row -> row.getCiphertext())
+        .isNotEqualTo("super-secret".getBytes(StandardCharsets.UTF_8));
+
+    credentials.delete(gateway.id());
+    assertThat(credentials.find(gateway.id())).isEmpty();
   }
 
   private static AuditEntry auditEntry(

@@ -6,23 +6,29 @@ import io.mcpgateway.application.command.CallerIdentity;
 import io.mcpgateway.application.fakes.FakeCredentialProvider;
 import io.mcpgateway.application.fakes.InMemoryAgentRepository;
 import io.mcpgateway.application.fakes.InMemoryAuditRepository;
+import io.mcpgateway.application.fakes.InMemoryGatewayCredentialRepository;
 import io.mcpgateway.application.fakes.InMemoryGatewayRepository;
 import io.mcpgateway.application.fakes.InMemoryOperationRepository;
 import io.mcpgateway.application.fakes.TestFixtures;
 import io.mcpgateway.application.port.in.CreateGateway;
 import io.mcpgateway.application.port.in.DeleteGateway;
+import io.mcpgateway.application.port.in.DeleteGatewayCredential;
 import io.mcpgateway.application.port.in.GetGateway;
+import io.mcpgateway.application.port.in.GetGatewayCredential;
 import io.mcpgateway.application.port.in.InvokeTool;
 import io.mcpgateway.application.port.in.ListGateways;
 import io.mcpgateway.application.port.in.ListTools;
 import io.mcpgateway.application.port.in.ProvisionAgent;
 import io.mcpgateway.application.port.in.QueryAudit;
 import io.mcpgateway.application.port.in.RefreshGateway;
+import io.mcpgateway.application.port.in.UpdateGateway;
+import io.mcpgateway.application.port.in.UpdateGatewayCredential;
 import io.mcpgateway.application.port.out.AgentRepository;
 import io.mcpgateway.application.port.out.AuditReader;
 import io.mcpgateway.application.port.out.AuditWriter;
 import io.mcpgateway.application.port.out.Clock;
 import io.mcpgateway.application.port.out.CredentialProvider;
+import io.mcpgateway.application.port.out.GatewayCredentialRepository;
 import io.mcpgateway.application.port.out.GatewayRepository;
 import io.mcpgateway.application.port.out.IdGenerator;
 import io.mcpgateway.application.port.out.OperationRepository;
@@ -43,7 +49,9 @@ import io.mcpgateway.application.translation.SchemaNormalizer;
 import io.mcpgateway.application.translation.ToolSurfaceBuilder;
 import io.mcpgateway.application.translation.UpstreamRequestFactory;
 import io.mcpgateway.application.usecase.CreateGatewayService;
+import io.mcpgateway.application.usecase.DeleteGatewayCredentialService;
 import io.mcpgateway.application.usecase.DeleteGatewayService;
+import io.mcpgateway.application.usecase.GetGatewayCredentialService;
 import io.mcpgateway.application.usecase.GetGatewayService;
 import io.mcpgateway.application.usecase.InvokeToolService;
 import io.mcpgateway.application.usecase.ListGatewaysService;
@@ -51,6 +59,8 @@ import io.mcpgateway.application.usecase.ListToolsService;
 import io.mcpgateway.application.usecase.ProvisionAgentService;
 import io.mcpgateway.application.usecase.QueryAuditService;
 import io.mcpgateway.application.usecase.RefreshGatewayService;
+import io.mcpgateway.application.usecase.UpdateGatewayCredentialService;
+import io.mcpgateway.application.usecase.UpdateGatewayService;
 import io.mcpgateway.bootstrap.config.WebMvcConfig;
 import io.mcpgateway.domain.agent.Scopes;
 import io.mcpgateway.domain.invocation.UpstreamResponse;
@@ -97,6 +107,8 @@ import org.springframework.web.servlet.function.ServerResponse;
 class TestMcpApplication {
 
   private final InMemoryGatewayRepository gateways = new InMemoryGatewayRepository();
+  private final InMemoryGatewayCredentialRepository credentials =
+      new InMemoryGatewayCredentialRepository();
   private final InMemoryOperationRepository operations = new InMemoryOperationRepository();
   private final InMemoryAgentRepository agents = new InMemoryAgentRepository();
   private final InMemoryAuditRepository audit = new InMemoryAuditRepository();
@@ -114,6 +126,11 @@ class TestMcpApplication {
   @Bean
   GatewayRepository gatewayRepository() {
     return gateways;
+  }
+
+  @Bean
+  GatewayCredentialRepository gatewayCredentialRepository() {
+    return credentials;
   }
 
   @Bean
@@ -225,6 +242,27 @@ class TestMcpApplication {
   @Bean
   DeleteGateway deleteGateway() {
     return new DeleteGatewayService(gateways, operations);
+  }
+
+  @Bean
+  UpdateGateway updateGateway() {
+    return new UpdateGatewayService(gateways, operations, clock);
+  }
+
+  @Bean
+  GetGatewayCredential getGatewayCredential() {
+    return new GetGatewayCredentialService(credentials, credentialProvider());
+  }
+
+  @Bean
+  UpdateGatewayCredential updateGatewayCredential() {
+    return new UpdateGatewayCredentialService(
+        credentials, credentialProvider(), getGatewayCredential(), clock);
+  }
+
+  @Bean
+  DeleteGatewayCredential deleteGatewayCredential() {
+    return new DeleteGatewayCredentialService(credentials, credentialProvider());
   }
 
   @Bean

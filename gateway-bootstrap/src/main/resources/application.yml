@@ -62,6 +62,7 @@ gateway:
     agent-id: ${GATEWAY_DEV_AGENT_ID:}
     scopes: ${GATEWAY_DEV_SCOPES:}
   credentials: {}
+  credential-key: ${GATEWAY_CREDENTIAL_KEY:}
 
 logging:
   level:

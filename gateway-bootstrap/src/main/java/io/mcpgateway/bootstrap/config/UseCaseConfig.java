@@ -2,18 +2,23 @@ package io.mcpgateway.bootstrap.config;
 
 import io.mcpgateway.application.port.in.CreateGateway;
 import io.mcpgateway.application.port.in.DeleteGateway;
+import io.mcpgateway.application.port.in.DeleteGatewayCredential;
 import io.mcpgateway.application.port.in.GetGateway;
+import io.mcpgateway.application.port.in.GetGatewayCredential;
 import io.mcpgateway.application.port.in.InvokeTool;
 import io.mcpgateway.application.port.in.ListGateways;
 import io.mcpgateway.application.port.in.ListTools;
 import io.mcpgateway.application.port.in.ProvisionAgent;
 import io.mcpgateway.application.port.in.QueryAudit;
 import io.mcpgateway.application.port.in.RefreshGateway;
+import io.mcpgateway.application.port.in.UpdateGateway;
+import io.mcpgateway.application.port.in.UpdateGatewayCredential;
 import io.mcpgateway.application.port.out.AgentRepository;
 import io.mcpgateway.application.port.out.AuditReader;
 import io.mcpgateway.application.port.out.AuditWriter;
 import io.mcpgateway.application.port.out.Clock;
 import io.mcpgateway.application.port.out.CredentialProvider;
+import io.mcpgateway.application.port.out.GatewayCredentialRepository;
 import io.mcpgateway.application.port.out.GatewayRepository;
 import io.mcpgateway.application.port.out.IdGenerator;
 import io.mcpgateway.application.port.out.OperationRepository;
@@ -34,7 +39,9 @@ import io.mcpgateway.application.translation.SchemaNormalizer;
 import io.mcpgateway.application.translation.ToolSurfaceBuilder;
 import io.mcpgateway.application.translation.UpstreamRequestFactory;
 import io.mcpgateway.application.usecase.CreateGatewayService;
+import io.mcpgateway.application.usecase.DeleteGatewayCredentialService;
 import io.mcpgateway.application.usecase.DeleteGatewayService;
+import io.mcpgateway.application.usecase.GetGatewayCredentialService;
 import io.mcpgateway.application.usecase.GetGatewayService;
 import io.mcpgateway.application.usecase.InvokeToolService;
 import io.mcpgateway.application.usecase.ListGatewaysService;
@@ -42,6 +49,8 @@ import io.mcpgateway.application.usecase.ListToolsService;
 import io.mcpgateway.application.usecase.ProvisionAgentService;
 import io.mcpgateway.application.usecase.QueryAuditService;
 import io.mcpgateway.application.usecase.RefreshGatewayService;
+import io.mcpgateway.application.usecase.UpdateGatewayCredentialService;
+import io.mcpgateway.application.usecase.UpdateGatewayService;
 import io.mcpgateway.domain.policy.MutatingMethodPolicy;
 import io.mcpgateway.domain.policy.ResultShapingPolicy;
 import io.mcpgateway.domain.policy.ScopePolicy;
@@ -162,6 +171,33 @@ public class UseCaseConfig {
   @Bean
   DeleteGateway deleteGateway(GatewayRepository gateways, OperationRepository operations) {
     return new DeleteGatewayService(gateways, operations);
+  }
+
+  @Bean
+  UpdateGateway updateGateway(
+      GatewayRepository gateways, OperationRepository operations, Clock clock) {
+    return new UpdateGatewayService(gateways, operations, clock);
+  }
+
+  @Bean
+  GetGatewayCredential getGatewayCredential(
+      GatewayCredentialRepository credentials, CredentialProvider effective) {
+    return new GetGatewayCredentialService(credentials, effective);
+  }
+
+  @Bean
+  UpdateGatewayCredential updateGatewayCredential(
+      GatewayCredentialRepository credentials,
+      CredentialProvider effective,
+      GetGatewayCredential getCredential,
+      Clock clock) {
+    return new UpdateGatewayCredentialService(credentials, effective, getCredential, clock);
+  }
+
+  @Bean
+  DeleteGatewayCredential deleteGatewayCredential(
+      GatewayCredentialRepository credentials, CredentialProvider effective) {
+    return new DeleteGatewayCredentialService(credentials, effective);
   }
 
   @Bean

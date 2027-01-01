@@ -3,6 +3,7 @@ package io.mcpgateway.bootstrap.config;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.mcpgateway.adapter.out.persistence.AgentRepositoryAdapter;
 import io.mcpgateway.adapter.out.persistence.AuditRepositoryAdapter;
+import io.mcpgateway.adapter.out.persistence.GatewayCredentialRepositoryAdapter;
 import io.mcpgateway.adapter.out.persistence.GatewayRepositoryAdapter;
 import io.mcpgateway.adapter.out.persistence.OperationRepositoryAdapter;
 import io.mcpgateway.adapter.out.persistence.mapper.AgentEntityMapper;
@@ -13,7 +14,10 @@ import io.mcpgateway.adapter.out.persistence.repository.AgentJpaRepository;
 import io.mcpgateway.adapter.out.persistence.repository.AuditJpaRepository;
 import io.mcpgateway.adapter.out.persistence.repository.GatewayJpaRepository;
 import io.mcpgateway.adapter.out.persistence.repository.OperationJpaRepository;
+import io.mcpgateway.adapter.out.persistence.repository.UpstreamCredentialJpaRepository;
 import io.mcpgateway.application.port.out.AgentRepository;
+import io.mcpgateway.application.port.out.CredentialCipher;
+import io.mcpgateway.application.port.out.GatewayCredentialRepository;
 import io.mcpgateway.application.port.out.GatewayRepository;
 import io.mcpgateway.application.port.out.OperationRepository;
 import org.springframework.boot.persistence.autoconfigure.EntityScan;
@@ -74,5 +78,11 @@ public class PersistenceConfig {
   @Bean
   AuditRepositoryAdapter auditRepositoryAdapter(AuditJpaRepository repository) {
     return new AuditRepositoryAdapter(repository);
+  }
+
+  @Bean
+  GatewayCredentialRepository gatewayCredentialRepository(
+      UpstreamCredentialJpaRepository repository, CredentialCipher cipher) {
+    return new GatewayCredentialRepositoryAdapter(repository, cipher);
   }
 }

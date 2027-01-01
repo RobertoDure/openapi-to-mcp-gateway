@@ -13,6 +13,7 @@ import { GatewayFormDialog } from '@/components/gateway/GatewayFormDialog';
 import { ToolsDrawer } from '@/components/gateway/ToolsDrawer';
 import { SchemaDialog } from '@/components/gateway/SchemaDialog';
 import { DeleteGatewayDialog } from '@/components/gateway/DeleteGatewayDialog';
+import { EditGatewayDialog } from '@/components/gateway/EditGatewayDialog';
 
 export function GatewaysPage() {
   const { auth } = useConnection();
@@ -24,6 +25,7 @@ export function GatewaysPage() {
   const [toolsGateway, setToolsGateway] = useState<GatewayView | null>(null);
   const [schemaTool, setSchemaTool] = useState<ToolView | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<GatewayView | null>(null);
+  const [editTarget, setEditTarget] = useState<GatewayView | null>(null);
 
   const paramsKey = searchParams.toString();
   useEffect(() => {
@@ -92,6 +94,7 @@ export function GatewaysPage() {
         onRetry={() => void gateways.refetch()}
         onCreate={() => setCreateOpen(true)}
         onInspect={setToolsGateway}
+        onEdit={setEditTarget}
         onRefresh={(gateway) => void onRefresh(gateway)}
         onDelete={setDeleteTarget}
       />
@@ -111,6 +114,15 @@ export function GatewaysPage() {
         tool={schemaTool}
         open={Boolean(schemaTool)}
         onClose={() => setSchemaTool(null)}
+      />
+      <EditGatewayDialog
+        gateway={editTarget}
+        open={Boolean(editTarget)}
+        onClose={() => setEditTarget(null)}
+        onUpdated={(updated) => {
+          if (toolsGateway?.gatewayId === updated.gatewayId) setToolsGateway(updated);
+          void gateways.refetch();
+        }}
       />
       <DeleteGatewayDialog
         gateway={deleteTarget}

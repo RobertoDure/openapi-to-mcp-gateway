@@ -4,12 +4,15 @@ import type {
   AuditQuery,
   Auth,
   CreateGatewayInput,
+  GatewayCredentialView,
   GatewayView,
   HealthStatus,
   Page,
   ProblemDetail,
   RefreshReport,
   ToolListView,
+  UpdateGatewayCredentialInput,
+  UpdateGatewayInput,
 } from './types';
 
 let unauthorizedHandler: (() => void) | null = null;
@@ -104,6 +107,34 @@ export const adminApi = {
     return request('/api/v1/gateways', auth, {
       method: 'POST',
       body: JSON.stringify(input),
+    });
+  },
+
+  updateGateway(auth: Auth, gatewayId: string, input: UpdateGatewayInput): Promise<GatewayView> {
+    return request(`/api/v1/gateways/${encodeURIComponent(gatewayId)}`, auth, {
+      method: 'PUT',
+      body: JSON.stringify(input),
+    });
+  },
+
+  getGatewayCredential(auth: Auth, gatewayId: string): Promise<GatewayCredentialView> {
+    return request(`/api/v1/gateways/${encodeURIComponent(gatewayId)}/credential`, auth);
+  },
+
+  updateGatewayCredential(
+    auth: Auth,
+    gatewayId: string,
+    input: UpdateGatewayCredentialInput,
+  ): Promise<GatewayCredentialView> {
+    return request(`/api/v1/gateways/${encodeURIComponent(gatewayId)}/credential`, auth, {
+      method: 'PUT',
+      body: JSON.stringify(input),
+    });
+  },
+
+  deleteGatewayCredential(auth: Auth, gatewayId: string): Promise<void> {
+    return request(`/api/v1/gateways/${encodeURIComponent(gatewayId)}/credential`, auth, {
+      method: 'DELETE',
     });
   },
 

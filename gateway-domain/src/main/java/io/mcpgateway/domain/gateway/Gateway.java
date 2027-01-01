@@ -41,4 +41,19 @@ public record Gateway(
     return new Gateway(
         id, tenantId, name, specUrl, specDocument, specHash, baseUrl, newStatus, createdAt, at);
   }
+
+  /** Updates the operator-editable gateway details without changing its imported tools. */
+  public Gateway withDetails(String newName, String newSpecUrl, String newBaseUrl, Instant at) {
+    return new Gateway(
+        id,
+        tenantId,
+        newName,
+        newSpecUrl,
+        specDocument,
+        specHash,
+        newBaseUrl,
+        status,
+        createdAt,
+        at);
+  }
 }

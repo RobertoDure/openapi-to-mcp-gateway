@@ -18,6 +18,28 @@ export interface GatewayView {
   updatedAt: string;
 }
 
+export type CredentialKind = 'BEARER' | 'API_KEY_HEADER' | 'API_KEY_QUERY' | 'BASIC';
+
+export interface GatewayCredentialView {
+  configured: boolean;
+  kind: CredentialKind | null;
+  parameterName: string | null;
+  source: 'database' | 'configuration' | null;
+  storedAt: string | null;
+}
+
+export interface UpdateGatewayInput {
+  name: string;
+  baseUrl: string;
+  specUrl: string | null;
+}
+
+export interface UpdateGatewayCredentialInput {
+  kind: CredentialKind;
+  parameterName: string;
+  secret: string;
+}
+
 export interface ToolView {
   name: string;
   description: string | null;

@@ -18,6 +18,7 @@ public class GatewayProperties {
   private final Security security = new Security();
   private final Dev dev = new Dev();
   private final Map<String, Credential> credentials = new LinkedHashMap<>();
+  private String credentialKey;
 
   public Tools getTools() {
     return tools;
@@ -45,6 +46,14 @@ public class GatewayProperties {
 
   public Map<String, Credential> getCredentials() {
     return credentials;
+  }
+
+  public String getCredentialKey() {
+    return credentialKey;
+  }
+
+  public void setCredentialKey(String credentialKey) {
+    this.credentialKey = credentialKey;
   }
 
   public static class Tools {

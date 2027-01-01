@@ -1,4 +1,4 @@
-import { Eye, Plus, RefreshCw, Search, Server, Trash2 } from 'lucide-react';
+import { Eye, Pencil, Plus, RefreshCw, Search, Server, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type { GatewayView } from '@/lib/types';
 import { formatDate, formatNumber, formatRelative, shortId } from '@/lib/format';
@@ -19,6 +19,7 @@ export function GatewayTable({
   onRetry,
   onCreate,
   onInspect,
+  onEdit,
   onRefresh,
   onDelete,
 }: {
@@ -29,6 +30,7 @@ export function GatewayTable({
   onRetry: () => void;
   onCreate: () => void;
   onInspect: (gateway: GatewayView) => void;
+  onEdit: (gateway: GatewayView) => void;
   onRefresh: (gateway: GatewayView) => void;
   onDelete: (gateway: GatewayView) => void;
 }) {
@@ -137,6 +139,11 @@ export function GatewayTable({
                         icon={Eye}
                         label={`Inspect ${gateway.name}`}
                         onClick={() => onInspect(gateway)}
+                      />
+                      <IconButton
+                        icon={Pencil}
+                        label={`Edit ${gateway.name}`}
+                        onClick={() => onEdit(gateway)}
                       />
                       <IconButton
                         icon={RefreshCw}

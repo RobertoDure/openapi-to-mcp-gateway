@@ -2,6 +2,7 @@ package io.mcpgateway.adapter.in.rest.mapper;
 
 import io.mcpgateway.adapter.in.rest.dto.AgentResponse;
 import io.mcpgateway.adapter.in.rest.dto.AuditEntryResponse;
+import io.mcpgateway.adapter.in.rest.dto.GatewayCredentialResponse;
 import io.mcpgateway.adapter.in.rest.dto.GatewayResponse;
 import io.mcpgateway.adapter.in.rest.dto.PageResponse;
 import io.mcpgateway.adapter.in.rest.dto.RefreshResponse;
@@ -11,6 +12,7 @@ import io.mcpgateway.adapter.in.rest.dto.ToolResponse;
 import io.mcpgateway.application.result.AgentCredentials;
 import io.mcpgateway.application.result.AuditEntryView;
 import io.mcpgateway.application.result.AuditPage;
+import io.mcpgateway.application.result.GatewayCredentialView;
 import io.mcpgateway.application.result.GatewayView;
 import io.mcpgateway.application.result.PageResult;
 import io.mcpgateway.application.result.RefreshReport;
@@ -42,6 +44,11 @@ public final class RestMapper {
         page.page(),
         page.size(),
         page.total());
+  }
+
+  public static GatewayCredentialResponse toDto(GatewayCredentialView view) {
+    return new GatewayCredentialResponse(
+        view.configured(), view.kind(), view.parameterName(), view.source(), view.storedAt());
   }
 
   public static RefreshResponse toDto(RefreshReport report) {

@@ -1,6 +1,7 @@
 package io.mcpgateway.bootstrap.config;
 
 import io.mcpgateway.adapter.out.external.credential.ConfiguredCredentialProvider;
+import io.mcpgateway.adapter.out.external.crypto.EnvCredentialCipher;
 import io.mcpgateway.adapter.out.external.http.WebClientUpstreamInvoker;
 import io.mcpgateway.adapter.out.external.redis.RedisRateLimiter;
 import io.mcpgateway.adapter.out.external.time.SystemClock;
@@ -9,7 +10,9 @@ import io.mcpgateway.adapter.out.spec.SpecFetchProperties;
 import io.mcpgateway.adapter.out.spec.SsrfGuardedSpecFetcher;
 import io.mcpgateway.adapter.out.spec.SwaggerSpecParser;
 import io.mcpgateway.application.port.out.Clock;
+import io.mcpgateway.application.port.out.CredentialCipher;
 import io.mcpgateway.application.port.out.CredentialProvider;
+import io.mcpgateway.application.port.out.GatewayCredentialRepository;
 import io.mcpgateway.application.port.out.IdGenerator;
 import io.mcpgateway.application.port.out.RateLimiter;
 import io.mcpgateway.application.port.out.SpecFetcher;
@@ -68,7 +71,13 @@ public class ExternalConfig {
   }
 
   @Bean
-  CredentialProvider credentialProvider(GatewayProperties properties) {
+  CredentialCipher credentialCipher(GatewayProperties properties) {
+    return new EnvCredentialCipher(properties.getCredentialKey());
+  }
+
+  @Bean
+  CredentialProvider credentialProvider(
+      GatewayProperties properties, GatewayCredentialRepository storedCredentials) {
     Map<GatewayId, Credential> credentials = new LinkedHashMap<>();
     properties
         .getCredentials()
@@ -84,7 +93,8 @@ public class ExternalConfig {
                       config.getParameterName(),
                       Secret.of(config.getSecret())));
             });
-    return new ConfiguredCredentialProvider(credentials);
+    ConfiguredCredentialProvider configured = new ConfiguredCredentialProvider(credentials);
+    return gatewayId -> storedCredentials.find(gatewayId).or(() -> configured.resolve(gatewayId));
   }
 
   @Bean
